@@ -1,3 +1,27 @@
+<?php
+header('Content-Type: text/html; charset=utf-8');
+require("../conexao.php");
+
+$mensagem = "";
+$classe_alerta = "danger";
+$busca = isset($_GET["busca"]) ? trim($_GET["busca"]) : "";
+$linhas = array();
+
+try {
+    if ($busca != "") {
+        $termo = "%" . $busca . "%";
+        $sql = $db->prepare("select * from animais where nome like ? or tutor like ? or especie like ? order by nome");
+        $sql->execute(array($termo, $termo, $termo));
+    } else {
+        $sql = $db->prepare("select * from animais order by nome");
+        $sql->execute();
+    }
+    $linhas = $sql->fetchAll();
+} catch (PDOException $ex) {
+    exit("Erro ao acessar ao banco: " . $ex->getMessage());
+
+}
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -19,7 +43,7 @@
 <body class="d-flex flex-column min-vh-100">
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <a class="navbar-brand" href="../index.html">
+            <a class="navbar-brand" href="../index.php">
                 <img src="../imagens/favicon.png" width="40" height="40" alt="Logo Meu Petshop" class="d-inline-block align-top mr-2">
             </a>
 
@@ -30,7 +54,7 @@
             <div class="collapse navbar-collapse" id="navbarNavDropdown">
                 <ul class="navbar-nav mr-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="../index.html">Home</a>
+                        <a class="nav-link" href="../index.php">Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="../sobre.html">Sobre</a>
@@ -44,10 +68,10 @@
                             Clientes
                         </a>
                         <div class="dropdown-menu" aria-labelledby="dropClientes">
-                            <a class="dropdown-item" href="../clientes/cadastro.html">Cadastro</a>
-                            <a class="dropdown-item" href="../clientes/consulta.html">Consulta</a>
-                            <a class="dropdown-item" href="../clientes/alteracao.html">Alteração</a>
-                            <a class="dropdown-item" href="../clientes/remocao.html">Remoção</a>
+                            <a class="dropdown-item" href="../clientes/cadastro.php">Cadastro</a>
+                            <a class="dropdown-item" href="../clientes/consulta.php">Consulta</a>
+                            <a class="dropdown-item" href="../clientes/alteracao.php">Alteração</a>
+                            <a class="dropdown-item" href="../clientes/remocao.php">Remoção</a>
                         </div>
                     </li>
 
@@ -56,10 +80,10 @@
                             Atendimentos
                         </a>
                         <div class="dropdown-menu" aria-labelledby="dropAtendimentos">
-                            <a class="dropdown-item" href="../atendimentos/cadastro.html">Cadastro</a>
-                            <a class="dropdown-item" href="../atendimentos/consulta.html">Consulta</a>
-                            <a class="dropdown-item" href="../atendimentos/alteracao.html">Alteração</a>
-                            <a class="dropdown-item" href="../atendimentos/remocao.html">Remoção</a>
+                            <a class="dropdown-item" href="../atendimentos/cadastro.php">Cadastro</a>
+                            <a class="dropdown-item" href="../atendimentos/consulta.php">Consulta</a>
+                            <a class="dropdown-item" href="../atendimentos/alteracao.php">Alteração</a>
+                            <a class="dropdown-item" href="../atendimentos/remocao.php">Remoção</a>
                         </div>
                     </li>
 
@@ -68,10 +92,10 @@
                             Animais
                         </a>
                         <div class="dropdown-menu" aria-labelledby="dropAnimais">
-                            <a class="dropdown-item" href="cadastro.html">Cadastro</a>
-                            <a class="dropdown-item active" href="consulta.html">Consulta</a>
-                            <a class="dropdown-item" href="alteracao.html">Alteração</a>
-                            <a class="dropdown-item" href="remocao.html">Remoção</a>
+                            <a class="dropdown-item" href="cadastro.php">Cadastro</a>
+                            <a class="dropdown-item active" href="consulta.php">Consulta</a>
+                            <a class="dropdown-item" href="alteracao.php">Alteração</a>
+                            <a class="dropdown-item" href="remocao.php">Remoção</a>
                         </div>
                     </li>
 
@@ -80,10 +104,10 @@
                             Funcionários
                         </a>
                         <div class="dropdown-menu" aria-labelledby="dropFuncionarios">
-                            <a class="dropdown-item" href="../funcionarios/cadastro.html">Cadastro</a>
-                            <a class="dropdown-item" href="../funcionarios/consulta.html">Consulta</a>
-                            <a class="dropdown-item" href="../funcionarios/alteracao.html">Alteração</a>
-                            <a class="dropdown-item" href="../funcionarios/remocao.html">Remoção</a>
+                            <a class="dropdown-item" href="../funcionarios/cadastro.php">Cadastro</a>
+                            <a class="dropdown-item" href="../funcionarios/consulta.php">Consulta</a>
+                            <a class="dropdown-item" href="../funcionarios/alteracao.php">Alteração</a>
+                            <a class="dropdown-item" href="../funcionarios/remocao.php">Remoção</a>
                         </div>
                     </li>
                 </ul>
@@ -92,29 +116,31 @@
     </header>
 
     <main class="container my-5">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1>Consulta de Animais</h1>
-            <a href="cadastro.html" class="btn btn-primary">+ Novo Animal</a>
-        </div>
+             <h1 class="cabecalho text-center mb-4">Consulta de Animais</h1>
 
-        <div class="card mb-4">
-            <div class="card-body">
-                <div class="form-row align-items-center">
-                    <div class="col-md-9 mb-1">
-                        <input type="text" class="form-control" id="input-filtro" placeholder="Filtrar por nome do animal, tutor ou espécie...">
-                    </div>
-                    <div class="col-md-3 my-1">
-                        <button type="button" class="btn btn-secondary btn-block" id="btn-limpar-filtro">Limpar Filtro</button>
-                    </div>
+<?php if ($mensagem != "") { ?>
+        <div class="alert alert-<?php echo $classe_alerta; ?>" role="alert"><?php echo h($mensagem); ?></div>
+<?php } ?>
+        <form method="get" action="consulta.php" class="mb-4">
+            <div class="form-row">
+                <div class="col-md-8 mb-2">
+                    <input type="text" class="form-control" id="filtro" name="busca" value="<?php echo h($busca); ?>"
+                        placeholder="Filtrar por nome, tutor ou espécie..." oninput="filtrarTabela()">
+                </div>
+                <div class="col-md-2 mb-2">
+                    <button type="submit" class="btn btn-primary btn-block">Buscar</button>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="consulta.php" class="btn btn-secondary btn-block">Limpar Filtro</a>
                 </div>
             </div>
-        </div>
+        </form>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover border">
+            <table id="tabela-dados" class="table table-bordered table-striped table-hover">
                 <thead class="thead-dark">
                     <tr>
-                        <th>Nome do Animal</th>
+                        <th>Nome</th>
                         <th>Espécie</th>
                         <th>Tutor</th>
                         <th>CPF Tutor</th>
@@ -122,8 +148,24 @@
                         <th class="text-center">Ações</th>
                     </tr>
                 </thead>
-                <tbody id="tabela-animais-body">
-                    <!-- Linhas injetadas dinamicamente via JS -->
+                <tbody>
+<?php if (count($linhas) == 0) { ?>
+                    <tr><td colspan="6" class="text-center text-muted py-4">Nenhum registro encontrado.</td></tr>
+<?php } else { ?>
+<?php foreach ($linhas as $l) { ?>
+                    <tr>
+                        <td><strong><?php echo fmt($l['nome']); ?></strong></td>
+                        <td><?php echo fmt($l['especie']); ?></td>
+                        <td><?php echo fmt($l['tutor']); ?></td>
+                        <td><?php echo fmt($l['cpf_tutor']); ?></td>
+                        <td><span class="badge badge-info"><?php echo $l['microchip'] ? 'Sim' : 'Não'; ?></span></td>
+                        <td class="text-center">
+                            <a href="alteracao.php?id=<?php echo h($l['id']); ?>" class="btn btn-sm btn-warning mr-1">Editar</a>
+                            <a href="remocao.php?id=<?php echo h($l['id']); ?>" class="btn btn-sm btn-danger">Excluir</a>
+                        </td>
+                    </tr>
+<?php } ?>
+<?php } ?>
                 </tbody>
             </table>
         </div>
@@ -138,9 +180,8 @@
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+    <script src="../js/validacao.js"></script>
 
-    <!-- Script da Entidade Animal -->
-    <script src="../js/animal.js"></script>
 </body>
 
 </html>

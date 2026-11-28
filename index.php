@@ -1,3 +1,16 @@
+<?php
+header('Content-Type: text/html; charset=utf-8');
+require("conexao.php");
+
+try {
+    $clientes = $db->query("select * from clientes order by id")->fetchAll();
+    $atendimentos = $db->query("select * from atendimentos order by id")->fetchAll();
+    $animais = $db->query("select * from animais order by id")->fetchAll();
+    $funcionarios = $db->query("select * from funcionarios order by id")->fetchAll();
+} catch (PDOException $ex) {
+    exit("Erro ao consultar o banco: " . $ex->getMessage());
+}
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -19,7 +32,7 @@
 <body class="d-flex flex-column min-vh-100">
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <a class="navbar-brand" href="index.html">
+            <a class="navbar-brand" href="index.php">
                 <img src="imagens/favicon.png" width="40" height="40" alt="Logo Meu Petshop" class="d-inline-block align-top mr-2">
             </a>
 
@@ -30,7 +43,7 @@
             <div class="collapse navbar-collapse" id="navbarNavDropdown">
                 <ul class="navbar-nav mr-auto">
                     <li class="nav-item active">
-                        <a class="nav-link" href="index.html">Home</a>
+                        <a class="nav-link" href="index.php">Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="sobre.html">Sobre</a>
@@ -45,10 +58,10 @@
                             Clientes
                         </a>
                         <div class="dropdown-menu" aria-labelledby="dropClientes">
-                            <a class="dropdown-item" href="clientes/cadastro.html">Cadastro</a>
-                            <a class="dropdown-item" href="clientes/consulta.html">Consulta</a>
-                            <a class="dropdown-item" href="clientes/alteracao.html">Alteração</a>
-                            <a class="dropdown-item" href="clientes/remocao.html">Remoção</a>
+                            <a class="dropdown-item" href="clientes/cadastro.php">Cadastro</a>
+                            <a class="dropdown-item" href="clientes/consulta.php">Consulta</a>
+                            <a class="dropdown-item" href="clientes/alteracao.php">Alteração</a>
+                            <a class="dropdown-item" href="clientes/remocao.php">Remoção</a>
                         </div>
                     </li>
 
@@ -57,10 +70,10 @@
                             Atendimentos
                         </a>
                         <div class="dropdown-menu" aria-labelledby="dropAtendimentos">
-                            <a class="dropdown-item" href="atendimentos/cadastro.html">Cadastro</a>
-                            <a class="dropdown-item" href="atendimentos/consulta.html">Consulta</a>
-                            <a class="dropdown-item" href="atendimentos/alteracao.html">Alteração</a>
-                            <a class="dropdown-item" href="atendimentos/remocao.html">Remoção</a>
+                            <a class="dropdown-item" href="atendimentos/cadastro.php">Cadastro</a>
+                            <a class="dropdown-item" href="atendimentos/consulta.php">Consulta</a>
+                            <a class="dropdown-item" href="atendimentos/alteracao.php">Alteração</a>
+                            <a class="dropdown-item" href="atendimentos/remocao.php">Remoção</a>
                         </div>
                     </li>
 
@@ -69,10 +82,10 @@
                             Animais
                         </a>
                         <div class="dropdown-menu" aria-labelledby="dropAnimais">
-                            <a class="dropdown-item" href="animais/cadastro.html">Cadastro</a>
-                            <a class="dropdown-item" href="animais/consulta.html">Consulta</a>
-                            <a class="dropdown-item" href="animais/alteracao.html">Alteração</a>
-                            <a class="dropdown-item" href="animais/remocao.html">Remoção</a>
+                            <a class="dropdown-item" href="animais/cadastro.php">Cadastro</a>
+                            <a class="dropdown-item" href="animais/consulta.php">Consulta</a>
+                            <a class="dropdown-item" href="animais/alteracao.php">Alteração</a>
+                            <a class="dropdown-item" href="animais/remocao.php">Remoção</a>
                         </div>
                     </li>
 
@@ -81,10 +94,10 @@
                             Funcionários
                         </a>
                         <div class="dropdown-menu" aria-labelledby="dropFuncionarios">
-                            <a class="dropdown-item" href="funcionarios/cadastro.html">Cadastro</a>
-                            <a class="dropdown-item" href="funcionarios/consulta.html">Consulta</a>
-                            <a class="dropdown-item" href="funcionarios/alteracao.html">Alteração</a>
-                            <a class="dropdown-item" href="funcionarios/remocao.html">Remoção</a>
+                            <a class="dropdown-item" href="funcionarios/cadastro.php">Cadastro</a>
+                            <a class="dropdown-item" href="funcionarios/consulta.php">Consulta</a>
+                            <a class="dropdown-item" href="funcionarios/alteracao.php">Alteração</a>
+                            <a class="dropdown-item" href="funcionarios/remocao.php">Remoção</a>
                         </div>
                     </li>
                 </ul>
@@ -99,7 +112,7 @@
         <section class="card shadow-sm mb-5">
             <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                 <h2 class="h5 mb-0">1. Clientes</h2>
-                <span class="badge badge-light" id="badge-clientes">0 registros</span>
+                <span class="badge badge-light" id="badge-clientes"><?php echo count($clientes); ?> registros</span>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -122,7 +135,30 @@
                                 <th>Anotações</th>
                             </tr>
                         </thead>
-                        <tbody id="tabla-clientes-body"></tbody>
+                        <tbody>
+<?php if (count($clientes) == 0) { ?>
+                            <tr><td colspan="14" class="text-center text-muted py-3">Nenhum registro cadastrado.</td></tr>
+<?php } else { ?>
+<?php foreach ($clientes as $l) { ?>
+                            <tr>
+                                <td><?php echo fmt($l['id']); ?></td>
+                                <td><strong><?php echo fmt($l['nome']); ?></strong></td>
+                                <td><?php echo fmt($l['cpf']); ?></td>
+                                <td><?php echo fmt($l['rg']); ?></td>
+                                <td><?php echo fmt($l['telefone']); ?></td>
+                                <td><?php echo fmt($l['email']); ?></td>
+                                <td><?php echo fmt($l['data_nascimento']); ?></td>
+                                <td><?php echo fmt($l['genero']); ?></td>
+                                <td><?php echo fmt($l['cidade']); ?></td>
+                                <td><?php echo $l['propaganda_email'] ? 'Sim' : 'Não'; ?></td>
+                                <td><?php echo $l['propaganda_whatsapp'] ? 'Sim' : 'Não'; ?></td>
+                                <td><?php echo fmt($l['qtd_pets']); ?></td>
+                                <td><?php echo fmt($l['logradouro']); ?></td>
+                                <td><?php echo fmt($l['anotacoes']); ?></td>
+                            </tr>
+<?php } ?>
+<?php } ?>
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -132,7 +168,7 @@
         <section class="card shadow-sm mb-5">
             <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
                 <h2 class="h5 mb-0">2. Atendimentos</h2>
-                <span class="badge badge-light" id="badge-atendimentos">0 registros</span>
+                <span class="badge badge-light" id="badge-atendimentos"><?php echo count($atendimentos); ?> registros</span>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -147,7 +183,22 @@
                                 <th>Anotações</th>
                             </tr>
                         </thead>
-                        <tbody id="tabla-atendimentos-body"></tbody>
+                        <tbody>
+<?php if (count($atendimentos) == 0) { ?>
+                            <tr><td colspan="6" class="text-center text-muted py-3">Nenhum registro cadastrado.</td></tr>
+<?php } else { ?>
+<?php foreach ($atendimentos as $l) { ?>
+                            <tr>
+                                <td><?php echo fmt($l['numero_atendimento']); ?></td>
+                                <td><?php echo fmt($l['nome_animal']); ?></td>
+                                <td><?php echo fmt($l['nome_tutor']); ?></td>
+                                <td><?php echo fmt($l['nome_funcionario']); ?></td>
+                                <td><?php echo fmt($l['data_atendimento']); ?></td>
+                                <td><?php echo fmt($l['anotacoes']); ?></td>
+                            </tr>
+<?php } ?>
+<?php } ?>
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -157,7 +208,7 @@
         <section class="card shadow-sm mb-5">
             <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
                 <h2 class="h5 mb-0">3. Animais</h2>
-                <span class="badge badge-dark" id="badge-animais">0 registros</span>
+                <span class="badge badge-dark" id="badge-animais"><?php echo count($animais); ?> registros</span>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -178,7 +229,28 @@
                                 <th>Anotações</th>
                             </tr>
                         </thead>
-                        <tbody id="tabla-animais-body"></tbody>
+                        <tbody>
+<?php if (count($animais) == 0) { ?>
+                            <tr><td colspan="12" class="text-center text-muted py-3">Nenhum registro cadastrado.</td></tr>
+<?php } else { ?>
+<?php foreach ($animais as $l) { ?>
+                            <tr>
+                                <td><?php echo fmt($l['id']); ?></td>
+                                <td><strong><?php echo fmt($l['nome']); ?></strong></td>
+                                <td><?php echo fmt($l['tutor']); ?></td>
+                                <td><?php echo fmt($l['cpf_tutor']); ?></td>
+                                <td><?php echo fmt($l['rg_animal']); ?></td>
+                                <td><?php echo fmt($l['peso']); ?></td>
+                                <td><?php echo fmt($l['altura']); ?></td>
+                                <td><?php echo fmt($l['especie']); ?></td>
+                                <td><?php echo fmt($l['genero']); ?></td>
+                                <td><?php echo fmt($l['data_nascimento']); ?></td>
+                                <td><?php echo $l['microchip'] ? 'Sim' : 'Não'; ?></td>
+                                <td><?php echo fmt($l['anotacoes']); ?></td>
+                            </tr>
+<?php } ?>
+<?php } ?>
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -188,7 +260,7 @@
         <section class="card shadow-sm mb-5">
             <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
                 <h2 class="h5 mb-0">4. Funcionários</h2>
-                <span class="badge badge-light" id="badge-funcionarios">0 registros</span>
+                <span class="badge badge-light" id="badge-funcionarios"><?php echo count($funcionarios); ?> registros</span>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -210,7 +282,29 @@
                                 <th>Descrição Cargo</th>
                             </tr>
                         </thead>
-                        <tbody id="tabla-funcionarios-body"></tbody>
+                        <tbody>
+<?php if (count($funcionarios) == 0) { ?>
+                            <tr><td colspan="13" class="text-center text-muted py-3">Nenhum registro cadastrado.</td></tr>
+<?php } else { ?>
+<?php foreach ($funcionarios as $l) { ?>
+                            <tr>
+                                <td><?php echo fmt($l['id']); ?></td>
+                                <td><strong><?php echo fmt($l['nome']); ?></strong></td>
+                                <td><?php echo fmt($l['cpf']); ?></td>
+                                <td><?php echo fmt($l['rg']); ?></td>
+                                <td><?php echo fmt($l['matricula']); ?></td>
+                                <td><?php echo fmt($l['telefone']); ?></td>
+                                <td><?php echo fmt($l['email']); ?></td>
+                                <td><?php echo fmt($l['data_nascimento']); ?></td>
+                                <td><?php echo fmt($l['genero']); ?></td>
+                                <td><?php echo fmt($l['tipo_cargo']); ?></td>
+                                <td><?php echo fmt($l['qualificacao']); ?></td>
+                                <td><?php echo fmt($l['carga_horaria']); ?></td>
+                                <td><?php echo fmt($l['descricao_cargo']); ?></td>
+                            </tr>
+<?php } ?>
+<?php } ?>
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -244,140 +338,6 @@
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
 
-    <!-- Script para carregar e renderizar os dados de todas as entidades -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            
-            // Função utilitária para formatar valores nulos, undefined ou vazios
-            function formatar(valor) {
-                if (valor === null || valor === undefined || valor === '' || (typeof valor === 'string' && valor.trim() === '')) {
-                    return '<em class="text-muted">não informado</em>';
-                }
-                return valor;
-            }
-
-            // Função para buscar dados em array no localStorage
-            function obterDados(chave) {
-                const dados = localStorage.getItem(chave);
-                if (!dados) return [];
-                try {
-                    const parsed = JSON.parse(dados);
-                    return Array.isArray(parsed) ? parsed : [];
-                } catch (e) {
-                    return [];
-                }
-            }
-
-            // ----------------------------------------------------
-            // 1. RENDERING: CLIENTES (Chave: 'petshop_clientes')
-            // ----------------------------------------------------
-            const clientes = obterDados('petshop_clientes');
-            const tbodyClientes = document.getElementById('tabla-clientes-body');
-            document.getElementById('badge-clientes').textContent = `${clientes.length} registro(s)`;
-
-            if (clientes.length === 0) {
-                tbodyClientes.innerHTML = '<tr><td colspan="14" class="text-center text-muted py-3">Nenhum cliente cadastrado.</td></tr>';
-            } else {
-                tbodyClientes.innerHTML = clientes.map(c => `
-                    <tr>
-                        <td>${formatar(c.id)}</td>
-                        <td><strong>${formatar(c.nome)}</strong></td>
-                        <td>${formatar(c.cpf)}</td>
-                        <td>${formatar(c.rg)}</td>
-                        <td>${formatar(c.telefone)}</td>
-                        <td>${formatar(c.email)}</td>
-                        <td>${formatar(c.dataNascimento || c.data)}</td>
-                        <td>${formatar(c.genero || c.sex)}</td>
-                        <td>${formatar(c.cidade)}</td>
-                        <td>${c.propaganda?.email ? 'Sim' : 'Não'}</td>
-                        <td>${c.propaganda?.whatsapp ? 'Sim' : 'Não'}</td>
-                        <td>${formatar(c.qtdPets || c.quantidade)}</td>
-                        <td>${formatar(c.logradouro)}</td>
-                        <td>${formatar(c.anotacoes || c.message)}</td>
-                    </tr>
-                `).join('');
-            }
-
-            // ----------------------------------------------------
-            // 2. RENDERING: ATENDIMENTOS (Chave: 'petshop_atendimentos')
-            // ----------------------------------------------------
-            const atendimentos = obterDados('petshop_atendimentos');
-            const tbodyAtendimentos = document.getElementById('tabla-atendimentos-body');
-            document.getElementById('badge-atendimentos').textContent = `${atendimentos.length} registro(s)`;
-
-            if (atendimentos.length === 0) {
-                tbodyAtendimentos.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Nenhum atendimento cadastrado.</td></tr>';
-            } else {
-                tbodyAtendimentos.innerHTML = atendimentos.map(a => `
-                    <tr>
-                        <td>${formatar(a.numAtendimento || a.atendimento || a.id)}</td>
-                        <td>${formatar(a.nomeAnimal || a.nomea)}</td>
-                        <td>${formatar(a.nomeTutor || a.nomet)}</td>
-                        <td>${formatar(a.nomeFuncionario || a.nomef)}</td>
-                        <td>${formatar(a.dataAtendimento || a.data)}</td>
-                        <td>${formatar(a.anotacoes || a.message)}</td>
-                    </tr>
-                `).join('');
-            }
-
-            // ----------------------------------------------------
-            // 3. RENDERING: ANIMAIS (Chave: 'petshop_animais')
-            // ----------------------------------------------------
-            const animais = obterDados('petshop_animais');
-            const tbodyAnimais = document.getElementById('tabla-animais-body');
-            document.getElementById('badge-animais').textContent = `${animais.length} registro(s)`;
-
-            if (animais.length === 0) {
-                tbodyAnimais.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-3">Nenhum animal cadastrado.</td></tr>';
-            } else {
-                tbodyAnimais.innerHTML = animais.map(an => `
-                    <tr>
-                        <td>${formatar(an.id)}</td>
-                        <td><strong>${formatar(an.nome)}</strong></td>
-                        <td>${formatar(an.tutor)}</td>
-                        <td>${formatar(an.cpfTutor || an.cpftutor)}</td>
-                        <td>${formatar(an.rgAnimal || an.rganimal)}</td>
-                        <td>${formatar(an.peso)}</td>
-                        <td>${formatar(an.altura)}</td>
-                        <td>${formatar(an.especie)}</td>
-                        <td>${formatar(an.genero || an.sex)}</td>
-                        <td>${formatar(an.dataNascimento || an.data)}</td>
-                        <td>${an.microchip || an.micro === 'sim' ? 'Sim' : 'Não'}</td>
-                        <td>${formatar(an.anotacoes || an.message)}</td>
-                    </tr>
-                `).join('');
-            }
-
-            // ----------------------------------------------------
-            // 4. RENDERING: FUNCIONÁRIOS (Chave: 'funcionarios')
-            // ----------------------------------------------------
-            const funcionarios = obterDados('funcionarios');
-            const tbodyFuncionarios = document.getElementById('tabla-funcionarios-body');
-            document.getElementById('badge-funcionarios').textContent = `${funcionarios.length} registro(s)`;
-
-            if (funcionarios.length === 0) {
-                tbodyFuncionarios.innerHTML = '<tr><td colspan="13" class="text-center text-muted py-3">Nenhum funcionário cadastrado.</td></tr>';
-            } else {
-                tbodyFuncionarios.innerHTML = funcionarios.map(f => `
-                    <tr>
-                        <td>${formatar(f.id)}</td>
-                        <td><strong>${formatar(f.nome)}</strong></td>
-                        <td>${formatar(f.cpf)}</td>
-                        <td>${formatar(f.rg)}</td>
-                        <td>${formatar(f.matricula)}</td>
-                        <td>${formatar(f.telefone)}</td>
-                        <td>${formatar(f.email)}</td>
-                        <td>${formatar(f.dataNascimento || f.data)}</td>
-                        <td>${formatar(f.genero || f.sex)}</td>
-                        <td>${formatar(f.tipoCargo || f.tipocargo)}</td>
-                        <td>${formatar(f.qualificacao)}</td>
-                        <td>${formatar(f.cargaHoraria || f.quantidade)}</td>
-                        <td>${formatar(f.descricaoCargo || f.message)}</td>
-                    </tr>
-                `).join('');
-            }
-        });
-    </script>
 </body>
 
 </html>
